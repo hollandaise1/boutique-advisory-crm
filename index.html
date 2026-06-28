@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Era Advisory · Relationship Hub</title>
+<style>
+  :root {
+    color-scheme: light;
+    --navy:      #162447;
+    --navy-d:    #0D1830;
+    --navy-m:    #1E3060;
+    --gold:      #C9943A;
+    --gold-bg:   #FDF6E8;
+    --white:     #FFFFFF;
+    --off:       #F8F7F4;
+    --light:     #F0EEE9;
+    --border:    #DDD8CE;
+    --dark:      #1A1A2E;
+    --gray:      #64748B;
+    --green:     #0F7A5A;
+    --green-bg:  #EDFAF4;
+    --red-c:     #B91C1C;
+    --amber:     #B45309;
+    --amber-bg:  #FEF3C7;
+    --blue-c:    #1E4DA1;
+    --blue-bg:   #EBF1FA;
+    --purple-c:  #6B21A8;
+    --purple-bg: #F5EEFF;
+    --pink-c:    #9F1239;
+    --pink-bg:   #FFF1F2;
+    --teal-c:    #0369A1;
+    --teal-bg:   #F0F9FF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;font-size:14px;color:var(--dark);background:var(--off);min-height:100vh;}
+
+  /* Header */
+  .hdr{background:var(--navy-d);color:#fff;padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.28);}
+  .hdr-left{display:flex;align-items:center;gap:14px;}
+  .brand{display:flex;flex-direction:column;}
+  .brand-name{font-size:16px;font-weight:700;letter-spacing:.02em;}
+  .brand-sub{font-size:9px;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;}
+  .hdr-sep{width:1px;height:26px;background:rgba(255,255,255,.14);}
+  .hdr-tag{font-size:12px;color:rgba(255,255,255,.55);}
+  .badge{background:var(--gold);color:var(--navy-d);font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.05em;}
+
+  /* Status bar */
+  .status-row{max-width:1160px;margin:0 auto;padding:16px 20px 0;}
+  .status-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+  .s-pill{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--gray);transition:all .15s;}
+  .s-pill:hover{border-color:var(--navy);color:var(--navy);}
+  .s-pill.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .s-pill .pill-count{background:rgba(255,255,255,.25);border-radius:10px;padding:1px 7px;margin-left:5px;font-size:11px;}
+  .s-pill:not(.active) .pill-count{background:var(--light);color:var(--gray);}
+
+  /* Layout */
+  .body{max-width:1160px;margin:0 auto;padding:0 20px 32px;display:grid;grid-template-columns:360px 1fr;gap:18px;}
+  @media(max-width:780px){.body{grid-template-columns:1fr;}}
+
+  /* Panel */
+  .panel{background:var(--white);border-radius:10px;border:1px solid var(--border);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  .ph{background:var(--light);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
+  .ph h2{font-size:13px;font-weight:700;color:var(--navy);}
+  .pb{padding:15px 16px;}
+
+  /* Form */
+  .fr{margin-bottom:11px;}
+  .fr2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px;}
+  label{display:block;font-size:10px;font-weight:700;color:var(--gray);margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em;}
+  input,textarea,select{width:100%;border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px;font-family:inherit;color:var(--dark);background:#fff;outline:none;transition:border-color .15s;}
+  input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,148,58,.12);}
+  textarea{resize:vertical;min-height:66px;}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:opacity .15s,transform .1s;font-family:inherit;}
+  .btn:hover{opacity:.88;}.btn:active{transform:scale(.98);}
+  .btn-navy{background:var(--navy);color:#fff;}
+  .btn-gold{background:var(--gold);color:var(--navy-d);}
+  .btn-light{background:var(--light);color:var(--dark);border:1px solid var(--border);}
+  .btn-ghost{background:transparent;color:var(--red-c);border:1px solid #FECACA;}
+  .btn-sm{padding:5px 11px;font-size:12px;}
+  .btn-full{width:100%;justify-content:center;}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);}
+  .sc{background:#fff;padding:9px 10px;text-align:center;}
+  .sc .sn{font-size:20px;font-weight:700;color:var(--navy);}
+  .sc .sl{font-size:10px;color:var(--gray);margin-top:1px;}
+
+  /* Contact list */
+  .ci{padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);transition:background .1s;}
+  .ci:last-child{border-bottom:none;}
+  .ci:hover{background:var(--light);}
+  .ci.active{background:#EDF1FA;border-left:3px solid var(--navy);}
+  .av{width:36px;height:36px;border-radius:8px;font-size:13px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .ci-info .cin{font-size:13px;font-weight:700;color:var(--dark);}
+  .ci-info .cir{font-size:11px;color:var(--gray);margin-top:1px;}
+  .ci-info .cit{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;margin-top:3px;}
+  .ci-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}
+  .ud{width:8px;height:8px;border-radius:50%;}
+  .uh{background:#DC2626;}.um{background:#F59E0B;}.ul{background:#10B981;}.un{background:var(--border);}
+  .sp{font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+
+  /* Type/status colors */
+  .ct-founder{background:#FEF3C7;color:#92400E;}
+  .ct-pe{background:#EBF1FA;color:#1E4DA1;}
+  .ct-buyer{background:#EDFAF4;color:#0F7A5A;}
+  .ct-banker{background:#F5EEFF;color:#6B21A8;}
+  .ct-attorney{background:#FFF1F2;color:#9F1239;}
+  .ct-portfolio{background:#F0F9FF;color:#0369A1;}
+  .ss-new{background:#F1F5F9;color:#475569;}
+  .ss-warm{background:#EBF1FA;color:#1E4DA1;}
+  .ss-engaged{background:#FEF3C7;color:#92400E;}
+  .ss-active{background:#F5EEFF;color:#6B21A8;}
+  .ss-partner{background:#EDFAF4;color:#0F7A5A;}
+
+  /* Overdue */
+  .ob{background:var(--amber-bg);border:1px solid #FCD34D;border-radius:8px;padding:11px 15px;margin-bottom:12px;display:none;}
+  .ob.show{display:block;}
+  .ob h3{font-size:12px;font-weight:700;color:var(--amber);margin-bottom:4px;}
+  .ob ul{padding-left:15px;font-size:12px;color:var(--gray);}
+
+  /* Detail */
+  .detail{display:flex;flex-direction:column;gap:14px;}
+  .cc{background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  .cch{background:linear-gradient(135deg,var(--navy),var(--navy-m));padding:18px 20px;display:flex;align-items:center;gap:14px;}
+  .av-lg{width:50px;height:50px;border-radius:10px;background:rgba(255,255,255,.2);font-size:20px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .cch .cn{font-size:18px;font-weight:700;color:#fff;}
+  .cch .ct{font-size:12px;color:rgba(255,255,255,.68);margin-top:2px;}
+  .cch-meta{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px;}
+  .ccb{padding:18px 20px;}
+
+  .mg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;margin-bottom:14px;}
+  @media(max-width:900px){.mg{grid-template-columns:1fr 1fr;}}
+  .mi .ml{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--gray);font-weight:700;margin-bottom:2px;}
+  .mi .mv{font-size:13px;color:var(--dark);font-weight:600;}
+
+  .nb{background:var(--off);border:1px solid var(--border);border-radius:7px;padding:12px 14px;font-size:13px;color:var(--gray);line-height:1.65;font-style:italic;}
+  .il{display:flex;flex-direction:column;gap:7px;margin-top:8px;}
+  .ii{background:var(--light);border-radius:6px;padding:9px 13px;font-size:12px;color:var(--gray);display:flex;gap:9px;}
+  .id{color:var(--navy);font-weight:700;flex-shrink:0;font-size:11px;min-width:80px;}
+  .slabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);margin:12px 0 7px;padding-bottom:4px;border-bottom:1px solid #E8DFC8;}
+  .slabel:first-of-type{margin-top:0;}
+
+  /* AI panel */
+  .aip{background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  .aiph{background:linear-gradient(135deg,var(--navy-d),#1a2a4a);padding:13px 17px;display:flex;align-items:center;gap:9px;}
+  .aiph h2{font-size:13px;font-weight:700;color:#fff;}
+  .aibadge{background:var(--gold);color:var(--navy-d);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.04em;}
+  .aipb{padding:15px 17px;}
+  .otabs{display:flex;gap:6px;margin-bottom:11px;flex-wrap:wrap;}
+  .ot{padding:6px 12px;border-radius:20px;font-size:12px;border:1px solid var(--border);background:#fff;cursor:pointer;transition:all .15s;font-family:inherit;color:var(--gray);}
+  .ot:hover,.ot.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .aio{background:var(--off);border:1px solid var(--border);border-radius:7px;padding:14px;font-size:13px;color:var(--dark);line-height:1.78;min-height:130px;white-space:pre-wrap;word-break:break-word;margin-bottom:11px;}
+  .aio.ph{color:var(--gray);font-style:italic;}
+
+  /* Modal */
+  .mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:200;align-items:center;justify-content:center;padding:20px;}
+  .mo.show{display:flex;}
+  .md{background:#fff;border-radius:12px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.22);}
+  .mdh{background:linear-gradient(135deg,var(--navy),var(--navy-m));padding:15px 20px;display:flex;align-items:center;justify-content:space-between;}
+  .mdh h2{font-size:15px;font-weight:700;color:#fff;}
+  .mdc{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:0 3px;opacity:.7;}
+  .mdc:hover{opacity:1;}
+  .mdb{padding:18px 20px;}
+  .mdf{padding:13px 20px;border-top:1px solid var(--border);display:flex;gap:9px;justify-content:flex-end;}
+
+  /* Empty */
+  .es{text-align:center;padding:44px 20px;color:var(--gray);}
+  .es .ei{font-size:36px;margin-bottom:11px;}
+  .es h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:5px;}
+  .es p{font-size:12px;max-width:220px;margin:0 auto;line-height:1.6;}
+
+  /* Footer */
+  footer{text-align:center;padding:20px;font-size:11px;color:var(--gray);}
+  footer a{color:var(--navy);text-decoration:none;font-weight:600;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="brand">
+      <div class="brand-name">Era Advisory</div>
+      <div class="brand-sub">Clarity · Fluency · Results</div>
+    </div>
+    <div class="hdr-sep"></div>
+    <div class="hdr-tag">Relationship Hub</div>
+  </div>
+  <span class="badge">CRM</span>
+</div>
+
+<div class="status-row">
+  <div class="status-pills" id="statusPills"></div>
+</div>
+
+<div class="body">
+  <!-- LEFT -->
+  <div>
+    <div class="panel" style="margin-bottom:13px;">
+      <div class="stats" id="statsBar">
+        <div class="sc"><div class="sn" id="stTotal">0</div><div class="sl">Contacts</div></div>
+        <div class="sc"><div class="sn" id="stWarm">0</div><div class="sl">Active</div></div>
+        <div class="sc"><div class="sn" id="stOver">0</div><div class="sl">Overdue</div></div>
+        <div class="sc"><div class="sn" id="stWeek">0</div><div class="sl">This Week</div></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:13px;">
+      <div class="ph"><h2>＋ Add Contact</h2></div>
+      <div class="pb">
+        <div class="fr"><label>Full Name *</label><input id="iName" placeholder="Margaret Chen"></div>
+        <div class="fr2">
+          <div><label>Title</label><input id="iTitle" placeholder="CEO"></div>
+          <div><label>Company</label><input id="iCompany" placeholder="Acme Group"></div>
+        </div>
+        <div class="fr2">
+          <div><label>Relationship Type *</label>
+            <select id="iType">
+              <option value="">Select…</option>
+              <option>Founder / Seller</option>
+              <option>PE Sponsor</option>
+              <option>Strategic Buyer</option>
+              <option>Investment Banker</option>
+              <option>Attorney / Advisor</option>
+              <option>Portfolio Company</option>
+            </select>
+          </div>
+          <div><label>Status</label>
+            <select id="iStatus">
+              <option>New</option>
+              <option>Warm</option>
+              <option>Engaged</option>
+              <option>Active</option>
+              <option>Partner</option>
+            </select>
+          </div>
+        </div>
+        <div class="fr2">
+          <div><label>Sector</label><input id="iSector" placeholder="Healthcare IT"></div>
+          <div><label>Deal / Engagement Size</label><input id="iSize" placeholder="$20–50M"></div>
+        </div>
+        <div class="fr"><label>How We Connected</label><input id="iMet" placeholder="Intro from Jim Wu, March 2026"></div>
+        <div class="fr"><label>Follow up in (days)</label><input type="number" id="iDays" value="30" min="1"></div>
+        <div class="fr"><label>Notes</label><textarea id="iNotes" placeholder="Exit timeline, deal preferences, relationship warmth, key context…"></textarea></div>
+        <button class="btn btn-navy btn-full" onclick="addContact()">Add to Hub</button>
+      </div>
+    </div>
+
+    <div class="ob" id="ob"><h3>⚠ Overdue Follow-ups</h3><ul id="obList"></ul></div>
+
+    <div class="panel">
+      <div class="ph">
+        <h2 id="listTitle">All Contacts</h2>
+        <button class="btn btn-light btn-sm" onclick="setFilter('all')">Clear Filter</button>
+      </div>
+      <div id="contactList"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="detail" id="detailArea">
+    <div class="panel">
+      <div class="es"><div class="ei">🤝</div><h3>Select a contact</h3><p>Click any name on the left to view their profile and generate AI outreach.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- Log Modal -->
+<div class="mo" id="logMo">
+  <div class="md">
+    <div class="mdh"><h2>Log Interaction</h2><button class="mdc" onclick="closeMo()">×</button></div>
+    <div class="mdb">
+      <div class="fr"><label>Date</label><input type="date" id="lDate"></div>
+      <div class="fr"><label>Type</label>
+        <select id="lType">
+          <option>Phone call</option><option>Video meeting</option><option>In-person meeting</option>
+          <option>Email exchange</option><option>LinkedIn message</option><option>Intro made</option>
+          <option>Sent materials / NDA</option><option>Event / Conference</option>
+        </select>
+      </div>
+      <div class="fr"><label>Follow-up in (days)</label><input type="number" id="lDays" value="21" min="1"></div>
+      <div class="fr"><label>Notes</label><textarea id="lNotes" placeholder="Key takeaways, next steps, tone…"></textarea></div>
+    </div>
+    <div class="mdf">
+      <button class="btn btn-light" onclick="closeMo()">Cancel</button>
+      <button class="btn btn-navy" onclick="saveLog()">Save</button>
+    </div>
+  </div>
+</div>
+
+<footer><a href="https://www.erarange.com" target="_blank">Era Advisory</a> · erarange.com · Data stored in your browser only</footer>
+
+<script>
+const KEY = 'era_crm_v2';
+let contacts = [], selId = null, filter = 'all';
+
+const STATUSES = ['New','Warm','Engaged','Active','Partner'];
+const TYPE_MAP = {
+  'Founder / Seller':  {css:'ct-founder',  em:'🏗️'},
+  'PE Sponsor':        {css:'ct-pe',        em:'🏦'},
+  'Strategic Buyer':   {css:'ct-buyer',     em:'🎯'},
+  'Investment Banker': {css:'ct-banker',    em:'🤝'},
+  'Attorney / Advisor':{css:'ct-attorney',  em:'⚖️'},
+  'Portfolio Company': {css:'ct-portfolio', em:'📊'},
+};
+const STATUS_CSS = {New:'ss-new',Warm:'ss-warm',Engaged:'ss-engaged',Active:'ss-active',Partner:'ss-partner'};
+const AVCOLS = ['#162447','#1E4DA1','#0F7A5A','#6B21A8','#C9943A','#9F1239','#0369A1','#475569'];
+
+const avc = n=>{let h=0;for(let c of n)h=(h*31+c.charCodeAt(0))&0xffffffff;return AVCOLS[Math.abs(h)%AVCOLS.length]};
+const ini = n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+const dSince = iso=>iso?Math.floor((Date.now()-new Date(iso))/86400000):null;
+const dUntil = iso=>iso?Math.floor((new Date(iso)-Date.now())/86400000):null;
+const fmtD = iso=>{if(!iso)return'—';const d=new Date(iso);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
+const urgency = c=>{if(!c.nextF)return'none';const d=dUntil(c.nextF);return d<0?'high':d<=7?'med':'low';};
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(contacts));}catch(e){}}
+function load(){
+  try{const s=localStorage.getItem(KEY);if(s)contacts=JSON.parse(s);}catch(e){}
+  if(!contacts.length)demo();
+}
+function demo(){
+  const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().split('T')[0];};
+  const fwd=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().split('T')[0];};
+  contacts=[
+    {id:'d1',name:'Robert Harlan',title:'CEO & Founder',company:'Harlan Specialty Staffing',type:'Founder / Seller',status:'Active',sector:'Healthcare Staffing',size:'$8–12M EBITDA',met:'Referral from Jim Wu, March 2026',lastC:ago(3),nextF:fwd(11),notes:'Exploring exit in 12–18 months. EBITDA growing YoY. Prefers clean deal structure, no complex earnouts. Very receptive — high priority relationship.',interactions:[{date:ago(3),type:'Video meeting',notes:'Walked through exit readiness. Agreed to send financial cleanup checklist.'},{date:ago(18),type:'Phone call',notes:'Initial discovery. Exit motivation: retirement. One strategic already in contact.'}]},
+    {id:'d2',name:'Sandra Okafor',title:'Managing Director',company:'Summit Capital Partners',type:'PE Sponsor',status:'Warm',sector:'Business Services / Healthcare',size:'$5–25M EBITDA',met:'ACG Los Angeles, January 2026',lastC:ago(28),nextF:ago(2),notes:'Actively deploying Fund V. Sweet spot is founder-led services with recurring revenue. Mentioned struggling with quality deal flow — strong intro opportunity.',interactions:[{date:ago(28),type:'In-person meeting',notes:'Lunch after ACG panel. Discussed their thesis and sourcing challenges.'}]},
+    {id:'d3',name:'David Lim',title:'VP Corporate Development',company:'Nexus Health Systems',type:'Strategic Buyer',status:'Engaged',sector:'Healthcare IT',size:'$15–50M',met:'Intro via Sarah Chen, February 2026',lastC:ago(5),nextF:fwd(3),notes:'Board approved $150M add-on budget for 2026. Healthcare IT and RCM are priority. Currently in diligence on one opportunity — one legal issue being worked through.',interactions:[{date:ago(5),type:'Video meeting',notes:'Reviewed diligence progress. Addressing customer concentration with management.'},{date:ago(14),type:'Sent materials / NDA',notes:'Executed NDA. Sent CIM and management presentation.'},{date:ago(30),type:'Phone call',notes:'Intro call. Strong strategic interest confirmed.'}]},
+    {id:'d4',name:'Jennifer Zhao',title:'Managing Partner',company:'Pacific Bridge M&A Advisors',type:'Investment Banker',status:'Warm',sector:'Technology / SaaS',size:'$10–100M',met:'LinkedIn, intro from Tom Park',lastC:ago(45),nextF:fwd(15),notes:'Runs 4–5 sell-side mandates/year in $20–80M range. Open to deal flow collaboration. Good channel partner potential.',interactions:[{date:ago(45),type:'Phone call',notes:'Intro call. Discussed referral arrangement. She is open to collaboration.'}]},
+    {id:'d5',name:'Marcus Webb',title:'Partner',company:'Webb & Sullivan LLP',type:'Attorney / Advisor',status:'Partner',sector:'M&A / Corporate Law',size:'Ongoing',met:'3 deals closed together',lastC:ago(8),nextF:fwd(22),notes:'Primary M&A attorney. Strong on reps & warranties and purchase price adjustments. Has referred 2 founder clients in the past year. Schedule quarterly lunch.',interactions:[{date:ago(8),type:'Email exchange',notes:'Coordinating on active engagement. Aligned on timeline.'}]},
+  ];
+  save();
+}
+
+function render(){renderPills();renderStats();renderList();renderOverdue();if(selId)renderDetail(selId);}
+
+function renderPills(){
+  const counts={all:contacts.length};
+  STATUSES.forEach(s=>counts[s]=0);
+  contacts.forEach(c=>{if(counts[c.status]!==undefined)counts[c.status]++;});
+  const el=document.getElementById('statusPills');
+  el.innerHTML=[['all','All'],...STATUSES.map(s=>[s,s])].map(([k,l])=>`
+    <div class="s-pill${filter===k?' active':''}" onclick="setFilter('${k}')">
+      ${l}<span class="pill-count">${counts[k]||0}</span>
+    </div>`).join('');
+}
+
+function renderStats(){
+  const active=contacts.filter(c=>['Engaged','Active','Partner'].includes(c.status)).length;
+  const over=contacts.filter(c=>urgency(c)==='high').length;
+  const week=contacts.filter(c=>c.lastC&&dSince(c.lastC)<=7).length;
+  document.getElementById('stTotal').textContent=contacts.length;
+  document.getElementById('stWarm').textContent=active;
+  document.getElementById('stOver').textContent=over;
+  document.getElementById('stWeek').textContent=week;
+}
+
+function renderOverdue(){
+  const ov=contacts.filter(c=>urgency(c)==='high');
+  const el=document.getElementById('ob');
+  if(!ov.length){el.classList.remove('show');return;}
+  el.classList.add('show');
+  document.getElementById('obList').innerHTML=ov.map(c=>`<li>${c.name} · ${c.company} — was due ${fmtD(c.nextF)}</li>`).join('');
+}
+
+function renderList(){
+  const vis=filter==='all'?contacts:contacts.filter(c=>c.status===filter);
+  const sorted=[...vis].sort((a,b)=>{
+    const o={high:0,med:1,low:2,none:3};
+    return(o[urgency(a)]??3)-(o[urgency(b)]??3);
+  });
+  document.getElementById('listTitle').textContent=filter==='all'?'All Contacts':`${filter} (${vis.length})`;
+  const el=document.getElementById('contactList');
+  if(!sorted.length){
+    el.innerHTML='<div class="es"><div class="ei">🔍</div><h3>No contacts here</h3><p>Add a contact or clear the filter.</p></div>';return;
+  }
+  el.innerHTML=sorted.map(c=>{
+    const ts=TYPE_MAP[c.type]||{css:'',em:'👤'};
+    const urg=urgency(c);
+    return`<div class="ci${selId===c.id?' active':''}" onclick="selContact('${c.id}')">
+      <div class="av" style="background:${avc(c.name)}">${ini(c.name)}</div>
+      <div class="ci-info">
+        <div class="cin">${c.name}</div>
+        <div class="cir">${[c.title,c.company].filter(Boolean).join(' · ')}</div>
+        <span class="cit ${ts.css}">${ts.em} ${c.type}</span>
+      </div>
+      <div class="ci-right">
+        <div class="ud u${urg[0]}"></div>
+        <span class="sp ${STATUS_CSS[c.status]||'ss-new'}">${c.status}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderDetail(id){
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  const ts=TYPE_MAP[c.type]||{css:'',em:'👤'};
+  const urg=urgency(c);
+  const urgLabel=urg==='high'?'⚠ Overdue':urg==='med'?'⏰ Due soon':urg==='low'?'✅ On track':'—';
+  const logs=(c.interactions||[]).map(i=>`<div class="ii"><div class="id">${fmtD(i.date)}</div><div><strong>${i.type}</strong> — ${i.notes}</div></div>`).join('')||'<div style="color:var(--gray);font-size:13px;font-style:italic;margin-top:4px;">No interactions logged yet.</div>';
+
+  document.getElementById('detailArea').innerHTML=`
+    <div class="cc">
+      <div class="cch">
+        <div class="av-lg">${ini(c.name)}</div>
+        <div>
+          <div class="cn">${c.name}</div>
+          <div class="ct">${[c.title,c.company].filter(Boolean).join(' · ')}</div>
+        </div>
+        <div class="cch-meta">
+          <span class="sp ${STATUS_CSS[c.status]||'ss-new'}" style="font-size:11px;">${c.status}</span>
+          <span class="cit ${ts.css}" style="margin-top:0;">${ts.em} ${c.type}</span>
+        </div>
+      </div>
+      <div class="ccb">
+        <div class="mg">
+          <div class="mi"><div class="ml">Sector</div><div class="mv">${c.sector||'—'}</div></div>
+          <div class="mi"><div class="ml">Engagement Size</div><div class="mv">${c.size||'—'}</div></div>
+          <div class="mi"><div class="ml">Follow-up</div><div class="mv">${urgLabel}</div></div>
+          <div class="mi"><div class="ml">Last Contact</div><div class="mv">${fmtD(c.lastC)}</div></div>
+          <div class="mi"><div class="ml">Next Follow-up</div><div class="mv">${fmtD(c.nextF)}</div></div>
+          <div class="mi"><div class="ml">Connected Via</div><div class="mv">${c.met||'—'}</div></div>
+        </div>
+        ${c.notes?`<div class="slabel">Notes</div><div class="nb">${c.notes}</div>`:''}
+        <div class="slabel">Interaction Log</div>
+        <div style="display:flex;gap:7px;margin-bottom:9px;flex-wrap:wrap;">
+          <button class="btn btn-light btn-sm" onclick="openLog('${c.id}')">+ Log Interaction</button>
+          <button class="btn btn-light btn-sm" onclick="bumpStatus('${c.id}')">↑ Update Status</button>
+          <button class="btn btn-ghost btn-sm" onclick="delContact('${c.id}')">Remove</button>
+        </div>
+        <div class="il">${logs}</div>
+      </div>
+    </div>
+
+    <div class="aip">
+      <div class="aiph">
+        <div>
+          <h2>✦ AI Outreach Assistant</h2>
+          <div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:2px;">Context-aware drafts for ${c.name}</div>
+        </div>
+        <span class="aibadge">AI</span>
+      </div>
+      <div class="aipb">
+        <div class="otabs">
+          <button class="ot active" onclick="gen(this,'checkin','${c.id}')">Check-in</button>
+          <button class="ot" onclick="gen(this,'intro','${c.id}')">Deal Introduction</button>
+          <button class="ot" onclick="gen(this,'followup','${c.id}')">Follow-up</button>
+          <button class="ot" onclick="gen(this,'warmintro','${c.id}')">Warm Intro</button>
+          <button class="ot" onclick="gen(this,'quarterly','${c.id}')">Quarterly Touch</button>
+        </div>
+        <div class="aio ph" id="aiOut">Select a template to generate a draft for ${c.name}…</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-gold btn-sm" onclick="copyAi()">Copy</button>
+          <button class="btn btn-light btn-sm" onclick="regen('${c.id}')">Regenerate</button>
+        </div>
+      </div>
+    </div>`;
+
+  setTimeout(()=>gen(document.querySelector('.ot.active'),'checkin',id),60);
+}
+
+// Interactions
+function selContact(id){selId=id;renderList();renderDetail(id);}
+function setFilter(f){filter=f;render();}
+
+function addContact(){
+  const name=document.getElementById('iName').value.trim();
+  const type=document.getElementById('iType').value;
+  if(!name){alert('Name is required.');return;}
+  if(!type){alert('Please select a relationship type.');return;}
+  const days=parseInt(document.getElementById('iDays').value)||30;
+  const nf=new Date();nf.setDate(nf.getDate()+days);
+  const c={
+    id:'c'+Date.now(),name,
+    title:document.getElementById('iTitle').value.trim(),
+    company:document.getElementById('iCompany').value.trim(),
+    type,status:document.getElementById('iStatus').value||'New',
+    sector:document.getElementById('iSector').value.trim(),
+    size:document.getElementById('iSize').value.trim(),
+    met:document.getElementById('iMet').value.trim(),
+    lastC:new Date().toISOString().split('T')[0],
+    nextF:nf.toISOString().split('T')[0],
+    notes:document.getElementById('iNotes').value.trim(),
+    interactions:[],
+  };
+  contacts.unshift(c);save();
+  ['iName','iTitle','iCompany','iMet','iNotes','iSector','iSize'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('iType').value='';
+  document.getElementById('iStatus').value='New';
+  document.getElementById('iDays').value='30';
+  selId=c.id;render();
+}
+
+let logTarget=null;
+function openLog(id){logTarget=id;document.getElementById('lDate').value=new Date().toISOString().split('T')[0];document.getElementById('lNotes').value='';document.getElementById('logMo').classList.add('show');}
+function closeMo(){document.getElementById('logMo').classList.remove('show');}
+function saveLog(){
+  const c=contacts.find(x=>x.id===logTarget);if(!c)return;
+  if(!c.interactions)c.interactions=[];
+  c.interactions.unshift({date:document.getElementById('lDate').value,type:document.getElementById('lType').value,notes:document.getElementById('lNotes').value.trim()});
+  c.lastC=document.getElementById('lDate').value;
+  const fd=parseInt(document.getElementById('lDays').value)||21;
+  const nf=new Date(c.lastC);nf.setDate(nf.getDate()+fd);
+  c.nextF=nf.toISOString().split('T')[0];
+  save();closeMo();render();
+}
+
+function bumpStatus(id){
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  const idx=STATUSES.indexOf(c.status);
+  if(idx<STATUSES.length-1){c.status=STATUSES[idx+1];save();render();}
+  else alert('Already at highest status.');
+}
+
+function delContact(id){
+  if(!confirm('Remove this contact?'))return;
+  contacts=contacts.filter(x=>x.id!==id);selId=null;save();render();
+  document.getElementById('detailArea').innerHTML='<div class="panel"><div class="es"><div class="ei">🤝</div><h3>Select a contact</h3><p>Click any name on the left.</p></div></div>';
+}
+
+function copyAi(){
+  const el=document.getElementById('aiOut');if(!el)return;
+  navigator.clipboard.writeText(el.textContent).then(()=>{
+    const b=document.querySelector('.btn-gold');if(!b)return;
+    const t=b.textContent;b.textContent='✓ Copied!';setTimeout(()=>b.textContent=t,1800);
+  });
+}
+
+let lastGenType=null;
+function regen(id){if(lastGenType)gen(document.querySelector('.ot.active'),lastGenType,id);}
+
+function gen(btn,type,id){
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  lastGenType=type;
+  if(btn){document.querySelectorAll('.ot').forEach(t=>t.classList.remove('active'));btn.classList.add('active');}
+  const el=document.getElementById('aiOut');if(!el)return;
+  el.classList.add('ph');el.textContent='Drafting…';
+  setTimeout(()=>{el.classList.remove('ph');el.textContent=draft(type,c);},650);
+}
+
+function draft(type,c){
+  const f=c.name.split(' ')[0];
+  const co=c.company||'your company';
+  const sec=c.sector||'your sector';
+  const sz=c.size?`(${c.size})`:'';
+
+  const map={
+    checkin:()=>{
+      if(c.type==='Founder / Seller')return`Hi ${f},\n\nHope things are going well at ${co}. I wanted to check in and see how you're thinking about the next chapter — especially after our last conversation about timing and what the right outcome looks like for you.\n\nI've been active in ${sec} lately and have some useful market context on buyer appetite and current valuation ranges that might be helpful as you think through your options.\n\nWould love to reconnect — even a quick 20-minute call would be great. What does your schedule look like over the next couple of weeks?\n\nBest,\nEra Advisory`;
+      if(c.type==='PE Sponsor')return`Hi ${f},\n\nHope your year is off to a strong start. I've been seeing good ${sec} deal flow lately and wanted to make sure you're top of mind when the right opportunity comes across my desk.\n\nWould love to reconnect and hear how Fund V is progressing and what your team is focused on right now. Any chance you're free for a quick call this month?\n\nBest,\nEra Advisory`;
+      return`Hi ${f},\n\nJust reaching out to stay connected. I've been active lately and thought of you — would love to catch up and hear what you're working on.\n\nAny chance you're free for a quick call or coffee in the next couple of weeks?\n\nBest,\nEra Advisory`;
+    },
+    intro:()=>{
+      if(c.type==='Founder / Seller')return`Hi ${f},\n\nI wanted to reach out about a potential opportunity I believe is worth a confidential conversation.\n\nI'm working with a well-capitalized buyer who has been specifically looking for ${sec} businesses with your profile — operator-led, with recurring revenue and a founder ready for the right transition. ${sz}\n\nThis isn't a cold outreach — there's a genuine strategic rationale and a track record of founder-friendly transactions.\n\nWould you be open to a brief call to explore whether there's alignment? No commitment involved — just a discovery conversation.\n\nBest,\nEra Advisory`;
+      if(c.type==='Strategic Buyer'||c.type==='PE Sponsor')return`Hi ${f},\n\nI have an attractive ${sec} opportunity I'd like to bring to you directly before going broader. ${sz}\n\nAt a high level: strong recurring revenue, clean financials, a defensible market position, and a motivated founder. Given your focus on ${sec}, I thought this was worth a direct conversation first.\n\nCould we find 20 minutes this week? I can share a brief overview under NDA.\n\nBest,\nEra Advisory`;
+      return`Hi ${f},\n\nI have an interesting ${sec} opportunity I'd like to walk you through — it fits well within the parameters we've discussed.\n\nAny availability this week for a quick call?\n\nBest,\nEra Advisory`;
+    },
+    followup:()=>`Hi ${f},\n\nJust wanted to follow up from our last conversation. I want to make sure we stay in sync as things evolve.\n\nA few things I wanted to reconnect on:\n• [Key open item from last conversation]\n• [Any updated market context relevant to them]\n• [Next step or decision point]\n\nWould it work to schedule a quick call this week to pick up where we left off?\n\nBest,\nEra Advisory`,
+    warmintro:()=>`Hi ${f},\n\nI wanted to make an introduction I think you'll find genuinely valuable.\n\nI've been working closely with [Name], [Title] at [Company]. They've been [brief context — e.g., exploring ${sec} acquisitions / building their advisory network / looking for the right operator partner], and given what you're doing at ${co}, I immediately thought of you.\n\nWould you be open to a brief intro call or email exchange? I'll let you both decide if there's something worth exploring — I just think the connection is worth making.\n\nHappy to send a quick note to both of you with context if you're open to it.\n\nBest,\nEra Advisory`,
+    quarterly:()=>`Hi ${f},\n\nJust a quick quarterly check-in — hope ${co} is having a strong Q.\n\nA few things I thought might be interesting for you:\n• Market observation: ${sec} deal activity has been [active / picking up / quiet] — valuations are [trending up/stable].\n• I recently closed/worked on a transaction that reminded me of your situation — happy to share context.\n• [Upcoming event or resource worth mentioning]\n\nNo specific ask — just wanted to stay connected and make sure we're talking regularly. Would love to grab a call or coffee soon if it works for you.\n\nBest,\nEra Advisory`,
+  };
+  return(map[type]||map.checkin)();
+}
+
+load();render();
+</script>
+</body>
+</html>
